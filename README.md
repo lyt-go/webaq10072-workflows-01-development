@@ -1,0 +1,80 @@
+# 注入过滤管理台
+
+登记 XSS 注入过滤规则，核对白名单输入在各级渲染器中的通过情况。
+
+界面使用 Vue 3 + Vite + TypeScript。业务数据由
+`frontend/src/data/` 下的本地数据层提供：首次打开用示例数据播种，之后的登记、筛选与状态流转
+结果都持久化在浏览器 `localStorage` 里，刷新或重开浏览器都还在。dev server 已关掉自动打开页面，
+启动后按终端打印的地址手工打开。
+
+## 目录结构
+
+```text
+.
+├── frontend/                 Vue 3 + Vite + TypeScript 前端（唯一运行单元）
+│   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
+│   ├── src/domain/           每个模块独立数据计算与状态逻辑
+│   ├── src/api/local-service.ts   本地数据服务：列表、筛选、动作流转、导出
+│   ├── src/data/             模块元数据 / 示例数据 / localStorage 持久化
+│   └── vite.config.ts        dev server 配置（open: false，无 /api 代理）
+├── .gitignore
+└── docker-compose.yml
+```
+
+## 启动
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+前端默认监听 `http://127.0.0.1:5173/`，dev server 不会自动打开浏览器，需要自己访问。
+
+生产构建：
+
+```bash
+cd frontend
+npm run build
+```
+
+## 业务模块
+
+| 模块 | 目录 | 业务对象 | 主要字段 |
+| --- | --- | --- | --- |
+| 过滤规则 | `filter` | 过滤规则 | 规则标识、匹配模式、替换策略 |
+| 白名单项 | `whitelist` | 白名单项 | 标签名称、允许属性、匹配模式 |
+| 净化记录 | `sanitize` | 净化记录 | 输入片段、命中规则、净化结果 |
+| 转义规则 | `escape` | 转义规则 | 字符类别、转义序列、适用上下文 |
+| 事件属性 | `event2` | 事件属性 | 元素标签、属性名称、安全判定 |
+| URL解析 | `url` | URL解析 | 输入URL、解析协议、安全判定 |
+| DOM携带 | `dompur` | DOM携带 | 片段来源、携带节点、安全判定 |
+| 样式注入 | `style` | 样式注入 | 样式来源、注入方式、安全判定 |
+| SVG审查 | `svg` | SVG审查 | SVG路径、嵌入元素、安全判定 |
+| MathML审查 | `mathml` | MathML审查 | 公式片段、嵌套标签、安全判定 |
+| DOM变更 | `mutation` | DOM变更 | 变更类型、目标元素、安全判定 |
+| 模板注入 | `template` | 模板注入 | 模板标记、插值内容、绑定目标 |
+| 属性检查 | `attr` | 属性检查 | 属性名称、属性值、安全判定 |
+| 注释审查 | `comment` | 注释审查 | 注释片段、包含语句、安全判定 |
+| JSONP检查 | `jsonp` | JSONP检查 | 回调名称、参数结构、安全判定 |
+| 盲注检测 | `blind` | 盲注检测 | 注入字符串、响应特征、判定结论 |
+| 风险评分 | `score` | 风险评分 | 评估对象、命中规则、评分结果 |
+| 批量审核 | `batch` | 批量审核 | 审批范围、审批结果、审批时刻 |
+
+## 约定
+
+- 所有模块共享 `frontend/src/views/WorkbenchView.vue|tsx`，读写统一走
+  `frontend/src/api/local-service.ts`。
+- 字段、状态、动作与流转目标集中在 `frontend/src/data/modules.ts`；示例数据在
+  `frontend/src/data/seed.ts`。
+- 状态流转由 `local-service.ts` 统一落盘，模块级字段校验和动作规则在
+  `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
+- 想回到初始数据：清掉浏览器里 `inject-filter-desk:entries` 这一项，或调用 `resetModule(模块)`。
+
+## 交接材料与回执复核
+
+在工作台侧栏打开 **交接材料**，登记普通简报、离线摘录或发布清单。材料可以关联现有工作台记录，也可以独立登记。核发指定版本后，选择接班席并送交。
+
+在 **接班办理** 选择相同的值守席，领取材料并核对实际收到的正文，再办结或退回。领取后可下载内部 JSON 回执。**发布目录** 只浏览已核发版本并下载所选类别的公开清单。**回执复核** 可以打开下载的内部回执，与目录里的参照材料对照并登记结果。**交接核对** 保存上述办理动作。
+
+这些流程使用浏览器的本地资料，适合在同一浏览器内演示不同席位。下载的材料和回执可作为离线交接文件。
