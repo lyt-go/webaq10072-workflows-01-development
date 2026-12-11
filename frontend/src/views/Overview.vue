@@ -9,7 +9,7 @@
         <button class="btn" type="button" @click="refresh">重新统计</button>
         <button class="btn primary" type="button" @click="downloadJson">导出JSON</button>
         <button class="btn" type="button" @click="downloadCsv">导出CSV</button>
-        <button class="btn" type="button" @click="downloadSecurityReport">安全报告</button>
+        <button class="btn" type="button" @click="downloadReport">安全报告</button>
       </div>
     </header>
     <div class="stat-row">
@@ -88,6 +88,7 @@ import {
   downloadAllJson, downloadCrossModuleCsv, downloadSecurityReport,
   getSecurityScores, getThreatCategories,
 } from '@/api/local-service'
+import { recordEvidence } from '@/handover/pageEvidence'
 import type { ModuleSecurityScore, ThreatCategoryBreakdown } from '@/domain/analysis'
 import type { OverviewResult } from '@/data/types'
 
@@ -126,7 +127,9 @@ function refresh() {
 
 function downloadJson() { try { downloadAllJson() } catch { /* noop */ } }
 function downloadCsv() { try { downloadCrossModuleCsv() } catch { /* noop */ } }
-function downloadReport() { try { downloadSecurityReport() } catch { /* noop */ } }
+function downloadReport() {
+  try { downloadSecurityReport(); recordEvidence('report') } catch { /* noop */ }
+}
 
-onMounted(refresh)
+onMounted(() => { refresh(); recordEvidence('opened') })
 </script>

@@ -1,4 +1,12 @@
-export type ReceiptDocument = { materialTitle: string; body: string; revision: number; receivedAt: string }
+import type { DeploymentReceipt } from './deployment'
+
+export type ReceiptDocument = {
+  materialTitle: string
+  body: string
+  revision: number
+  receivedAt: string
+  deploymentReceipt?: DeploymentReceipt
+}
 
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -17,5 +25,10 @@ export async function readReceipt(file: File): Promise<ReceiptDocument> {
       || typeof receivedAt !== 'string' || !Number.isFinite(Date.parse(receivedAt))) {
     throw new Error('回执缺少有效标题、正文、版本或领取时间')
   }
-  return { materialTitle, body, revision, receivedAt }
+  const deploymentReceipt = record(value.receipt.deploymentReceipt)
+    && typeof value.receipt.deploymentReceipt.kind === 'undefined'
+    && Array.isArray(value.receipt.deploymentReceipt.pages)
+    ? value.receipt.deploymentReceipt as unknown as DeploymentReceipt
+    : undefined
+  return { materialTitle, body, revision, receivedAt, deploymentReceipt }
 }

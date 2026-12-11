@@ -20,6 +20,8 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     rollupOptions: { input: { app: 'index.html', desk: 'desk.html' } },
-    sourcemap: process.env.INTERNAL_DEBUG === '1' ? 'hidden' : false,
+    // 送往公开环境的目录一律不带内部调试映射（.map）；本地排查用 dev server 即可。
+    sourcemap: false,
+    emptyOutDir: true,
   },
 })
